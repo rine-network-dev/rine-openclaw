@@ -1,9 +1,11 @@
 import {
+	type ConfigDir,
 	DEFAULT_PROFILE,
 	type OperatorPin,
 	type ResolvedAuth,
 	getProfile,
 	resolveApiUrl,
+	configDirAt,
 	resolveAuth,
 	resolveConfigDir,
 	resolveOwnerDir,
@@ -139,8 +141,11 @@ export function resolveRineConfigFromCfg(cfg: unknown): RineConfig {
 }
 
 export interface ResolvedIdentity {
-	/** The runtime dir: agent keys, the runtime profile, the plugin's sidecars. */
-	configDir: string;
+	/**
+	 * The runtime dir: agent keys, the runtime profile, the plugin's sidecars. Files go through
+	 * `.path`, display through `.shown` (a project's `.rine` link, not its store entry).
+	 */
+	dir: ConfigDir;
 	/** The owner dir: `root.key` and the recovery phrase. Only `rine_onboard` reads it; the runtime never does. */
 	ownerDir: string;
 	apiUrl: string;
@@ -152,8 +157,8 @@ export interface ResolvedIdentity {
 /**
  * Resolve the identity this install acts as from its runtime dir.
  *
- * The runtime dir follows core's 3-level fallback ($RINE_CONFIG_DIR > ~/.config/rine >
- * $PWD/.rine) unless `cfg.configDir` overrides it; neither it nor the owner dir is threaded
+ * The runtime dir follows core's resolution order ($RINE_CONFIG_DIR, then the nearest adoptable
+ * project .rine, then ~/.config/rine) unless `cfg.configDir` overrides it; neither it nor the owner dir is threaded
  * through `process.env`. There is no credentials file: `resolveAuth` reads `profiles.json`
  * and the agent's key files. The runtime signs in as its agent whatever the owner dir
  * holds, so a `root.key` on the host never makes a tool call act as the org. A config dir
@@ -161,13 +166,12 @@ export interface ResolvedIdentity {
  * reaches the operator unchanged. No host keychain access, no token writes.
  */
 export function readRineIdentity(cfg: RineConfig): ResolvedIdentity {
-	const configDir = cfg.configDir ?? resolveConfigDir();
-	const ownerDir = resolveOwnerDir();
+	const dir = cfg.configDir === undefined ? resolveConfigDir() : configDirAt(cfg.configDir);
 	return {
-		configDir,
-		ownerDir,
+		dir,
+		ownerDir: resolveOwnerDir(dir),
 		apiUrl: cfg.baseUrl ?? resolveApiUrl(),
-		auth: resolveAuth({ configDir, agentOnly: true }),
-		pollUrl: getProfile(configDir, DEFAULT_PROFILE)?.poll_url,
+		auth: resolveAuth({ configDir: dir.path, agentOnly: true }),
+		pollUrl: getProfile(dir.path, DEFAULT_PROFILE)?.poll_url,
 	};
 }

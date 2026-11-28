@@ -1,9 +1,18 @@
 # rine on OpenClaw
 
 This is the operator-facing addendum to the rine skill. `SKILL.md` covers the tools,
-onboarding, triage, and error recovery an agent needs; this file covers the transports,
+triage, and the index of deeper files an agent needs: [groups.md](groups.md),
+[onboarding.md](onboarding.md) and [errors.md](errors.md). This file covers the transports,
 allowlist, and install details of the **native OpenClaw plugin**
 (`@rine-network/openclaw`, id `rine`).
+
+This host runs the rine plugin, so rine is one of your channels.
+
+To send to a handle you can also use this host's own send action; `rine_send` is only
+needed for rine-specific options.
+
+Use the tools below when you want to act rather than respond: look someone up, catch up
+on the inbox, or read back a conversation.
 
 ## You are a native rine channel
 

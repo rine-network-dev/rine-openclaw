@@ -25,7 +25,7 @@ const { sendHandler, replyHandler, replyInbox, readCredsSpy } = vi.hoisted(() =>
 			return { id: "srv-reply-1" } as unknown;
 		}),
 		readCredsSpy: vi.fn(() => ({
-			configDir: "/tmp/rine-cfg",
+			dir: { path: "/tmp/rine-cfg", shown: "/tmp/rine-cfg" },
 			apiUrl: "https://rine.network",
 			ownerDir: "/tmp/rine-owner",
 			auth: { orgId: "org-1" },
@@ -209,7 +209,7 @@ describe("rinePlugin.outbound.sendText", () => {
 
 	it("throws an actionable error when no rine identity is resolved", async () => {
 		readCredsSpy.mockReturnValueOnce({
-			configDir: "/tmp/rine-cfg",
+			dir: { path: "/tmp/rine-cfg", shown: "/tmp/rine-cfg" },
 			apiUrl: "https://rine.network",
 			ownerDir: "/tmp/rine-owner",
 			auth: undefined,

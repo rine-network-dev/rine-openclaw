@@ -23,7 +23,7 @@ function clientWithAgents(
 ): RineClient {
 	return {
 		apiUrl: "https://rine.test",
-		client: { get: vi.fn(get) },
+		client: { get: vi.fn(get), localAgent: () => undefined },
 	} as unknown as RineClient;
 }
 

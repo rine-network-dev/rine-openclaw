@@ -11,7 +11,7 @@ vi.mock("@rine-network/core", async (importOriginal) => {
 	return { ...actual, probeReadability: probe };
 });
 
-import { A2A_CLEARTEXT_NOTICE } from "@rine-network/core";
+import { A2A_CLEARTEXT_NOTICE, configDirAt } from "@rine-network/core";
 import { makeOnMessage } from "../src/dispatch.js";
 import { pointerText } from "../src/wake-text.js";
 import type { RineClient } from "../src/rine-client.js";
@@ -65,7 +65,7 @@ function makeDeps(opts: { allowFrom?: string[]; configDir?: string } = {}) {
 	const get = vi.fn<(path: string) => Promise<unknown>>(async () => {
 		throw Object.assign(new Error("not found"), { status: 404 });
 	});
-	const client = { markDelivered, configDir: dir, client: { get } } as unknown as RineClient;
+	const client = { markDelivered, dir: configDirAt(dir), client: { get } } as unknown as RineClient;
 	const dispatch = vi.fn(async () => {});
 	const controller = new AbortController();
 	running.push(controller);

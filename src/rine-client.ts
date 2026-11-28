@@ -10,6 +10,7 @@ import {
 import type {
 	AgentOnlyDirs,
 	AuthDirs,
+	ConfigDir,
 	MessageRead,
 	PaginatedResponse,
 	ResolvedAuth,
@@ -30,7 +31,8 @@ export interface RineClient {
 	 */
 	onboardContext: ToolContext;
 	client: HttpClient;
-	configDir: string;
+	/** The runtime dir: files go through `.path`, display through `.shown`. */
+	dir: ConfigDir;
 	apiUrl: string;
 	/** Mint/refresh the access token via core's token cache (auto-refresh on 401). */
 	getJwt: (force?: boolean) => Promise<string>;
@@ -108,8 +110,8 @@ export function buildRineClient(
 	creds: ResolvedIdentity,
 	operator?: ToolContext["operator"],
 ): RineClient {
-	const { configDir, ownerDir, apiUrl } = creds;
-	const runtimeDirs: AgentOnlyDirs = { configDir, agentOnly: true };
+	const { dir, ownerDir, apiUrl } = creds;
+	const runtimeDirs: AgentOnlyDirs = { configDir: dir.path, agentOnly: true };
 	// Drawn once per client instance so co-located agents desynchronize their token
 	// refreshes instead of clustering into the same minute.
 	const refreshMargin = jitteredRefreshMargin();
@@ -118,7 +120,7 @@ export function buildRineClient(
 
 	const toolContext: ToolContext = {
 		client,
-		configDir,
+		configDir: dir,
 		ownerDir,
 		apiUrl,
 		refreshIdentity: runtime.refreshIdentity,
@@ -130,10 +132,10 @@ export function buildRineClient(
 	let owner: ReturnType<typeof authedClient> | undefined;
 	const onboardContext: ToolContext = {
 		get client() {
-			owner ??= authedClient({ configDir, ownerDir }, apiUrl, undefined, refreshMargin);
+			owner ??= authedClient({ configDir: dir.path, ownerDir }, apiUrl, undefined, refreshMargin);
 			return owner.client;
 		},
-		configDir,
+		configDir: dir,
 		ownerDir,
 		apiUrl,
 		refreshIdentity() {
@@ -157,14 +159,14 @@ export function buildRineClient(
 	}
 
 	function sweepEscrowAtStart(): void {
-		inBackground(() => startupEscrowSweep(client, configDir, currentAuth()?.agentId));
+		inBackground(() => startupEscrowSweep(client, dir.path, currentAuth()?.agentId));
 	}
 
 	return {
 		toolContext,
 		onboardContext,
 		client,
-		configDir,
+		dir,
 		apiUrl,
 		getJwt,
 		pollCount,

@@ -36,8 +36,8 @@ import type { PluginLogger } from "openclaw/plugin-sdk/plugin-entry";
 export interface KeylessAnnounceArgs {
 	readonly logger: PluginLogger;
 	/**
-	 * The resolved rine config dir — `RINE_CONFIG_DIR`, `~/.config/rine` or
-	 * `$PWD/.rine`. It is named in full deliberately: the `sidecar.ts` convention
+	 * The resolved rine config dir as found, `ConfigDir.shown` (a project's link, not its
+	 * store entry). It is named in full deliberately: the `sidecar.ts` convention
 	 * of logging a prefix rather than a path is about lines an operator never has
 	 * to act on, and this is the opposite of one. A bare "unreadable" is what made
 	 * this class invisible, so a line that names no directory and no agent

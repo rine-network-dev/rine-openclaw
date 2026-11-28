@@ -170,7 +170,7 @@ describe("readRineIdentity (no env mutation)", () => {
 		const creds = readRineIdentity(
 			resolveRineConfig({ configDir: dirs.configDir, baseUrl: "https://api.test" }),
 		);
-		expect(creds.configDir).toBe(dirs.configDir);
+		expect(creds.dir).toMatchObject({ path: dirs.configDir, source: "explicit" });
 		expect(creds.ownerDir).toBe(dirs.ownerDir);
 		expect(creds.apiUrl).toBe("https://api.test");
 		expect(creds.auth).toBeUndefined();

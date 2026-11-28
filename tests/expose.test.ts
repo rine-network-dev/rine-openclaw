@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { configDirAt } from "@rine-network/core";
 import { describe, expect, it, vi } from "vitest";
 import { verifyRineSignature } from "../src/transports/hmac.js";
 import {
@@ -79,7 +80,7 @@ describe("runExposeTransport fallback", () => {
 		ctrl.abort(); // make the SSE loop exit immediately
 		const log = logger();
 		const tc: TransportContext = {
-			client: {} as unknown as RineClient,
+			client: { dir: configDirAt("/tmp/rine-expose-test") } as unknown as RineClient,
 			config: config({ exposeBaseUrl: undefined }),
 			agentId: "a1",
 			logger: log,
@@ -99,7 +100,7 @@ describe("runExposeTransport fallback", () => {
 			throw new Error("ssrf_blocked");
 		});
 		const tc: TransportContext = {
-			client: { client: { post } } as unknown as RineClient,
+			client: { dir: configDirAt("/tmp/rine-expose-test"), client: { post } } as unknown as RineClient,
 			config: config({ exposeBaseUrl: "https://gw.example.com" }),
 			agentId: "a1",
 			logger: log,

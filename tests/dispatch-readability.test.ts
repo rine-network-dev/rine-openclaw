@@ -11,7 +11,7 @@ vi.mock("@rine-network/core", async (importOriginal) => {
 	return { ...actual, probeReadability: probe };
 });
 
-import { PEEK_HEADER } from "@rine-network/core";
+import { ConfigDir, ConfigDirSource, PEEK_HEADER, configDirAt } from "@rine-network/core";
 import type { Probe } from "@rine-network/core";
 import { SETASIDE_SWEEP_INTERVAL_MS } from "../src/constants.js";
 import { makeOnMessage } from "../src/dispatch.js";
@@ -82,13 +82,14 @@ function makeDeps(
 	opts: {
 		allowFrom?: string[];
 		configDir?: string;
+		shown?: string;
 		config?: Partial<RineConfig>;
 	} = {},
 ) {
 	const dir = opts.configDir ?? tmp();
 	const log = logger();
 	const markDelivered = vi.fn(async () => 1);
-	// 🔴 `client.client` and `client.configDir` are what the probe and the sweep
+	// 🔴 `client.client` and `client.dir` are what the probe and the sweep
 	// are handed. A stub with only `markDelivered` would let a gate that never
 	// threads them read green.
 	// Typed with the three arguments `HttpClient.get` really takes: the sweep's
@@ -104,7 +105,10 @@ function makeDeps(
 	});
 	const client = {
 		markDelivered,
-		configDir: dir,
+		dir:
+			opts.shown === undefined
+				? configDirAt(dir)
+				: new ConfigDir(dir, opts.shown, ConfigDirSource.Project),
 		client: { get },
 	} as unknown as RineClient;
 	const dispatch = vi.fn(async () => {});
@@ -310,6 +314,15 @@ describe("readability gate — an agent with no key material at all", () => {
 		// Five messages parked, one line about the install.
 		expect(loadSetAside(d.dir, "agent-1")).toHaveLength(5);
 		expect(d.log.info).toHaveBeenCalledTimes(5);
+	});
+
+	it("names the config dir as found, a project's link rather than its store entry", async () => {
+		const d = makeDeps({ shown: "/work/project/.rine" });
+		probe.mockResolvedValue(NO_KEYS);
+		await d.onMessage(inbound("m1"));
+		expect(d.log.error).toHaveBeenCalledWith(expect.stringContaining("/work/project/.rine"));
+		expect(d.log.error).not.toHaveBeenCalledWith(expect.stringContaining(d.dir));
+		expect(loadSetAside(d.dir, "agent-1")).toHaveLength(1);
 	});
 
 	it("says nothing for a verdict that is about the message, not the install", async () => {
@@ -528,7 +541,12 @@ describe("readability gate — the retry sweep it hangs off", () => {
 		const markDelivered = vi.fn(async () => 1);
 		const dispatch = vi.fn(async () => {});
 		const onMessage = makeOnMessage({
-			client: { markDelivered, client: {} } as unknown as RineClient,
+			client: {
+				markDelivered,
+				// A dir with no path: every sidecar path built from it throws.
+				dir: { path: undefined, shown: "?" },
+				client: {},
+			} as unknown as RineClient,
 			config: config(),
 			agentId: "agent-1",
 			logger: log,

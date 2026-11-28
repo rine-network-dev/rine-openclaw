@@ -19,6 +19,7 @@ import {
 	OPERATOR_HISTORY_NOTICE,
 	UNTRUSTED_CONTENT_NOTICE,
 	classifyOperatorRow,
+	configDirAt,
 	encryptMessage,
 	fetchRecipientKeys,
 	openInbound,
@@ -110,7 +111,7 @@ function wake(pin: typeof SEAT_PIN | null = SEAT_PIN, sweepMs?: number) {
 	const log = logger();
 	const client = {
 		markDelivered: vi.fn(async () => 1),
-		configDir: dir,
+		dir: configDirAt(dir),
 		client: { get: async (p: string) => keyGet(p) },
 	} as unknown as RineClient;
 	const controller = new AbortController();
@@ -400,7 +401,7 @@ describe("wake, then the tool read of the same row", () => {
 		const def = selectExposedTools().find((t) => t.name === "rine_read")!;
 		const ctx = {
 			client: { get: async (p: string) => (served.has(p) ? served.get(p) : keysGet(p)) },
-			configDir: dir,
+			configDir: configDirAt(dir),
 			ownerDir: join(dir, "owner"),
 			apiUrl: "https://api.test",
 			refreshIdentity: () => {},

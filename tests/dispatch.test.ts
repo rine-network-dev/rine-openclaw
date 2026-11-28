@@ -1,3 +1,6 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { configDirAt } from "@rine-network/core";
 import { describe, expect, it, vi } from "vitest";
 import { makeOnMessage } from "../src/dispatch.js";
 import type { RineClient } from "../src/rine-client.js";
@@ -32,7 +35,10 @@ function makeDeps(opts: {
 }) {
 	const log = logger();
 	const markDelivered = opts.markDelivered ?? vi.fn(async () => 1);
-	const client = { markDelivered } as unknown as RineClient;
+	const client = {
+		markDelivered,
+		dir: configDirAt(join(tmpdir(), "rine-dispatch-test-absent")),
+	} as unknown as RineClient;
 	const dispatch = vi.fn(opts.dispatch ?? (async () => {}));
 	const onMessage = makeOnMessage({
 		client,

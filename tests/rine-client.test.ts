@@ -112,7 +112,7 @@ describe("buildRineClient", () => {
 
 	it("hands the tools the owner dir alongside the config dir", () => {
 		const client = build();
-		expect(client.toolContext.configDir).toBe(dirs.configDir);
+		expect(client.toolContext.configDir.path).toBe(dirs.configDir);
 		expect(client.toolContext.ownerDir).toBe(dirs.ownerDir);
 	});
 
@@ -203,7 +203,7 @@ describe("the onboarding tool context", () => {
 
 	it("gives onboarding its own client beside the same config and owner dirs", () => {
 		const client = build();
-		expect(client.onboardContext.configDir).toBe(dirs.configDir);
+		expect(client.onboardContext.configDir.path).toBe(dirs.configDir);
 		expect(client.onboardContext.ownerDir).toBe(dirs.ownerDir);
 		expect(client.onboardContext.client).not.toBe(client.client);
 	});

@@ -14,13 +14,13 @@ export function guardOnboard(def: ToolDef, onboardContext: ToolContext): ToolDef
 	return {
 		...def,
 		handler: async (ctx, params) => {
-			const agent = resolveAuth({ configDir: ctx.configDir, agentOnly: true });
+			const agent = resolveAuth({ configDir: ctx.configDir.path, agentOnly: true });
 			if (agent !== undefined) {
 				return {
 					status: "already_registered",
 					agent_id: agent.agentId,
 					org_id: agent.orgId,
-					config_dir: ctx.configDir,
+					config_dir: ctx.configDir.shown,
 					next_steps:
 						"Already registered — nothing was created. Call rine_inbox to list new messages, decrypted.",
 				};

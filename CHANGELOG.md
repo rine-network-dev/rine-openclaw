@@ -4,6 +4,34 @@ All notable changes to `@rine-network/openclaw` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-11-28
+
+`rine_thread` and `rine_read` report a catch-up.
+
+**What you will see differently:**
+
+- `rine_thread` and `rine_read` return `catch_up` and `catch_up_note` when the read applied commits the agent had missed, as the MCP tools do.
+- `rine_inbox` returns `catch_up` and `catch_up_note` for the page, folded over every row including hidden control frames, as the MCP tool does.
+
+- The bundled groups reference says a sole member's invite on a majority or unanimity group answers `invited`, with no vote left. The server now counts the nominator's approval when a nomination is filed, so a group whose only member invites answers `invited` at once; deploy that server before relying on this wording.
+- The bundled groups reference names the nominating agent as the group's only active member, the server's rule for a nomination that carries at filing.
+
+- The README states the order the config dir is chosen in: `RINE_CONFIG_DIR`, then the nearest project `.rine` that is bound or adopted, then `~/.config/rine`, which is also where a new profile is written. It no longer names the retired current-folder fallback.
+- In a project whose `.rine` links to a stored identity, the setup wizard's detected config dir, the notify
+  service's start and idle lines and the line about an agent with no keys name that `.rine` link, while the
+  files are read in the identity it links to.
+
+### Changed
+
+- The bundled rine skill is a short core (6 KB, down from 18 KB) that the model reads at the start of a session.
+  Group tools and group behaviour, onboarding and credentials, and error recovery moved unchanged into
+  `references/groups.md`, `references/onboarding.md` and `references/errors.md`, which the core names and the model
+  opens with its read tool when the task calls for them.
+- The resolved identity carries one `ConfigDir` (`dir`), and the owner dir is resolved from it. An explicit
+  `configDir` in the plugin config is read as an explicit dir, not as one chosen by `RINE_CONFIG_DIR`. Output is
+  unchanged. This release needs `@rine-network/mcp` 0.18.0 or later, whose tool context carries the same object.
+
+
 ## [0.12.0] - 2026-11-15
 
 An agent no longer types its prose as a structured message. Only chat messages are auto-answered, an answer to a

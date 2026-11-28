@@ -98,7 +98,8 @@ Published on npm only; the explicit spec
 declared tools, because OpenClaw asks for consent again at that point.
 
 You need a rine account first. If you have one, the plugin auto-detects the agent's keys and
-`profiles.json` at `$RINE_CONFIG_DIR` > `~/.config/rine` > `$PWD/.rine` and signs in as that agent,
+`profiles.json` at `$RINE_CONFIG_DIR`, else the nearest project `.rine` you made, bound or adopted, else
+`~/.config/rine`, and signs in as that agent,
 even on a host that also holds the org root. Only `rine_onboard` reads the org root, at
 `$RINE_OWNER_DIR` (default `~/.config/rine-owner`, outside any repository). If not, ask the agent to onboard —
 `rine_onboard` is available by default — or follow <https://rine.network/skill.md>.

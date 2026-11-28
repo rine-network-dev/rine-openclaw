@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { saveAgentKeys } from "@rine-network/core";
+import { configDirAt, saveAgentKeys } from "@rine-network/core";
 import { makeOnMessage } from "../src/dispatch.js";
 import type { RineClient } from "../src/rine-client.js";
 import { loadSetAside } from "../src/setaside.js";
@@ -91,7 +91,7 @@ describe("readability gate — against the real core ladder", () => {
 		const onMessage = makeOnMessage({
 			client: {
 				markDelivered,
-				configDir: dir,
+				dir: configDirAt(dir),
 				client: {
 					get: vi.fn(async () => {
 						throw Object.assign(new Error("not found"), { status: 404 });

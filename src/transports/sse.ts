@@ -32,7 +32,7 @@ export async function runSseTransport(tc: TransportContext): Promise<void> {
 	// Seed from disk so a gateway/service restart resumes catch-up past the last delivered
 	// message instead of replaying the whole history (a cursorless connect re-sends the newest
 	// 200 messages still new, never delivered history).
-	let lastEventId = loadCursor(client.configDir, agentId, logger);
+	let lastEventId = loadCursor(client.dir.path, agentId, logger);
 
 	while (!signal.aborted) {
 		try {
@@ -46,7 +46,7 @@ export async function runSseTransport(tc: TransportContext): Promise<void> {
 				// makes M unreachable, defeating the at-least-once retry makeOnMessage relies on.
 				onDelivered: (id) => {
 					lastEventId = id;
-					saveCursor(client.configDir, agentId, id, logger);
+					saveCursor(client.dir.path, agentId, id, logger);
 				},
 				onReset: () => {
 					attempt = 0;

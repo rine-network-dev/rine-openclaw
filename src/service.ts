@@ -186,12 +186,12 @@ async function startWhenIdentified(params: {
 	if (!creds.auth) {
 		// Logged once, not per attempt — an uncredentialed gateway must not flood its log.
 		logger.warn(
-			`rine: no agent identity at ${creds.configDir} — notify service idle until one appears (run rine_onboard or set RINE_CONFIG_DIR)`,
+			`rine: no agent identity at ${creds.dir.shown} — notify service idle until one appears (run rine_onboard or set RINE_CONFIG_DIR)`,
 		);
 		const found = await waitForIdentity(config, signal);
 		if (!found) return;
 		creds = found;
-		logger.info(`rine: identity found at ${creds.configDir} — starting notify service`);
+		logger.info(`rine: identity found at ${creds.dir.shown} — starting notify service`);
 	}
 	const client = buildRineClient(creds, operatorSetting(config, logger));
 	await startNotifyLoop({ api, config, creds, client, signal, logger });

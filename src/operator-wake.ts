@@ -32,7 +32,7 @@ export function makeWakeClassifier(deps: {
 	const operator = {
 		pin: config.operator,
 		selfAgentId: agentId,
-		configDir: client.configDir,
+		configDir: client.dir.path,
 		now: Date.now,
 		warn: (message: string) => logger.warn(`rine: ${message}`),
 	};
@@ -46,7 +46,7 @@ export function makeWakeClassifier(deps: {
 				: await openInbound(
 						readabilityArgsFor(msg, {
 							client: client.client,
-							configDir: client.configDir,
+							configDir: client.dir.path,
 							agentId,
 						}),
 					);

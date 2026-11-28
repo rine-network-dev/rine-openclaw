@@ -101,15 +101,16 @@ MX_DOMAIN="${SMOKE_MX_DOMAIN:-gmail.com}"
 RUN_ID="$RANDOM$RANDOM"
 A_SLUG="ocg-$RUN_ID"      # the OpenClaw-hosted agent's org
 B_SLUG="ocgp-$RUN_ID"     # the peer that messages it
-MODEL="together/${RINE_E2E_MODEL:-meta-llama/Llama-3.3-70B-Instruct-Turbo}"
+MODEL="together/${RINE_E2E_MODEL:-deepseek-ai/DeepSeek-V4.1-Flash-1017}"
 MODEL_ID="${MODEL#together/}"
 # 🔴 The model ENTRY, not just the ref. openclaw 2026.9.1 ships a fixed Together catalogue and
 # refuses anything outside it — `Unknown model: together/<id>`, per lane, on stdout — and this
 # suite then scores 28/0 GREEN because every assertion it makes is satisfied by the error text
 # openclaw sends as the reply ("⚠️ The configured model is unavailable from the provider").
 # Measured on 2026-09-04 with zai-org/GLM-5.3-Flash. A declared entry MERGES with the catalogue
-# (the built-ins stay listed), so this costs the default model nothing: 131072 is what the
-# catalogue already reports for Llama-3.3-70B-Instruct-Turbo. Override for a model of another
+# (the built-ins stay listed), so the entry is what makes the default,
+# DeepSeek-V4.1-Flash-1017, resolvable, and 131072 is the context the fleet runs it at (Together serves
+# more; a declared window cannot exceed what the provider serves). Override for a model of another
 # size — a contextWindow larger than the provider serves comes back as a 400 the host reports
 # as a context overflow.
 MODEL_CTX="${RINE_E2E_CTX:-131072}"
@@ -230,7 +231,7 @@ MEMBERS=$(api_get "$A_TOKEN" "$API_URL/groups/$GRP_ID/members" | jq -r '[.items[
 section "2 · the model provider the rig has never had"
 # ---------------------------------------------------------------------------
 MODELS=$(oc 'node node_modules/openclaw/openclaw.mjs models list --provider together 2>&1 | head -20')
-grep -qi "llama\|together" <<<"$MODELS" \
+grep -qi "together" <<<"$MODELS" \
     && pass "openclaw resolves the together provider inside the rig" \
     || fail "together provider not resolvable" "$(tail -5 <<<"$MODELS")"
 

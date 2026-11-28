@@ -1,4 +1,4 @@
-import { GROUP_READERS_NOTICE } from "@rine-network/core";
+import { GROUP_READERS_NOTICE, configDirAt } from "@rine-network/core";
 import { describe, expect, it, vi } from "vitest";
 import { tools as mcpTools } from "@rine-network/mcp/tools";
 import type { ToolContext, ToolDef } from "@rine-network/mcp/tools";
@@ -439,7 +439,10 @@ describe("registerRineTools", () => {
 				}),
 			} as unknown as Parameters<typeof registerRineTools>[0];
 			const onboardCtx = { owner: true } as unknown as ToolContext;
-			const runtimeCtx = { configDir: dirs.configDir, ownerDir: dirs.ownerDir } as ToolContext;
+			const runtimeCtx = {
+				configDir: configDirAt(dirs.configDir),
+				ownerDir: dirs.ownerDir,
+			} as ToolContext;
 
 			registerRineTools(api, runtimeCtx, { tools, onboardContext: onboardCtx });
 			for (const c of captured) await c.tool.execute("c", {});

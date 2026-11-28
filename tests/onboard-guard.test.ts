@@ -1,3 +1,4 @@
+import { ConfigDir, ConfigDirSource, configDirAt } from "@rine-network/core";
 import { seedOrgIdentity } from "@rine-network/core/testing";
 import type { ToolContext, ToolDef } from "@rine-network/mcp/tools";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +20,7 @@ const def: ToolDef = {
 
 beforeEach(() => {
 	dirs = freshDirs();
-	runtimeCtx = { configDir: dirs.configDir, ownerDir: dirs.ownerDir } as ToolContext;
+	runtimeCtx = { configDir: configDirAt(dirs.configDir), ownerDir: dirs.ownerDir } as ToolContext;
 	handler.mockClear();
 });
 
@@ -41,6 +42,18 @@ describe("guardOnboard", () => {
 
 		expect(result).toMatchObject({ status: "already_registered", agent_id: TEST_AGENT });
 		expect(handler).not.toHaveBeenCalled();
+	});
+
+	it("shows a project's .rine link as config_dir when already registered", async () => {
+		seedRuntime(dirs);
+		const linked = {
+			...runtimeCtx,
+			configDir: new ConfigDir(dirs.configDir, "/work/app/.rine", ConfigDirSource.Project),
+		} as ToolContext;
+
+		const result = await guardOnboard(def, onboardCtx).handler(linked, {});
+
+		expect(result).toMatchObject({ status: "already_registered", config_dir: "/work/app/.rine" });
 	});
 
 	it("refuses a host whose owner dir holds an org root and no agent", async () => {

@@ -80,7 +80,7 @@ export function makeOnMessage(deps: OnMessageDeps): OnMessage {
 	}
 
 	const setAside = makeSetAside({
-		configDir: client.configDir,
+		dir: client.dir,
 		agentId,
 		logger,
 		seen,
@@ -116,7 +116,7 @@ export function makeOnMessage(deps: OnMessageDeps): OnMessage {
 
 	const sweep = startSweepSchedule({
 		client: client.client,
-		configDir: client.configDir,
+		configDir: client.dir.path,
 		agentId,
 		logger,
 		deliver,
@@ -148,7 +148,7 @@ export function makeOnMessage(deps: OnMessageDeps): OnMessage {
 			verdict = await probeReadability(
 				readabilityArgsFor(msg, {
 					client: client.client,
-					configDir: client.configDir,
+					configDir: client.dir.path,
 					agentId,
 				}),
 			);

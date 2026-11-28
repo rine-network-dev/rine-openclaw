@@ -26,7 +26,7 @@ export function detectRineSetup(
 	const config = resolveRineConfig(raw);
 	const creds = readRineIdentity(config);
 	return {
-		configDir: creds.configDir,
+		configDir: creds.dir.shown,
 		apiUrl: creds.apiUrl,
 		hasIdentity: Boolean(creds.auth),
 		pollUrl: creds.pollUrl,

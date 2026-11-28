@@ -1,3 +1,4 @@
+import type { ConfigDir } from "@rine-network/core";
 import type { PluginLogger } from "openclaw/plugin-sdk/plugin-entry";
 import { keylessAnnouncer } from "./keyless.js";
 import { recordSetAside, type SetAsideReason } from "./setaside.js";
@@ -10,7 +11,8 @@ import type { RineInbound } from "./types.js";
  * *when* a message is set aside stays there.
  */
 export interface SetAsideDeps {
-	configDir: string;
+	/** Sidecars live under `.path`; the keyless line names `.shown`. */
+	dir: ConfigDir;
 	agentId: string;
 	logger: PluginLogger;
 	/** The dispatcher's dedupe set: a set-aside id is not probed again by the same session. */
@@ -22,9 +24,9 @@ export interface SetAsideDeps {
 export function makeSetAside(
 	deps: SetAsideDeps,
 ): (msg: RineInbound, verdict: SetAsideReason) => Promise<boolean> {
-	const { configDir, agentId, logger, seen, acknowledge } = deps;
+	const { dir, agentId, logger, seen, acknowledge } = deps;
 	// The same discipline for the one install-level fault (`keyless.ts`).
-	const announceKeyless = keylessAnnouncer({ logger, configDir, agentId });
+	const announceKeyless = keylessAnnouncer({ logger, configDir: dir.shown, agentId });
 
 	/**
 	 * A message this agent could not open. 🔴 Always `true`: `false` means "dispatch
@@ -47,7 +49,7 @@ export function makeSetAside(
 			logger.warn(
 				`rine: refused message ${msg.id} from ${msg.fromHandle} (${verdict.verificationStatus}) — not dispatching, draining`,
 			);
-			recordSetAside(configDir, agentId, msg.id, verdict, logger);
+			recordSetAside(dir.path, agentId, msg.id, verdict, logger);
 			await acknowledge(msg.id);
 			return true;
 		}
@@ -55,7 +57,7 @@ export function makeSetAside(
 		// it parks every inbound this agent will ever receive. Loud, and once per
 		// agent — the per-message line below is INFO, which is what kept it silent.
 		if (verdict.kind === "no-keys") announceKeyless();
-		const rec = recordSetAside(configDir, agentId, msg.id, verdict, logger);
+		const rec = recordSetAside(dir.path, agentId, msg.id, verdict, logger);
 		// Once per entry, and then on every re-probe until the bound gives up: an
 		// exhausted entry has already had its one loud line from the sweep, and
 		// saying it again on every hourly re-probe is the storm the bound exists to

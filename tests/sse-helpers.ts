@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { configDirAt } from "@rine-network/core";
 import type { RineClient } from "../src/rine-client.js";
 import type { TransportContext } from "../src/transports/context.js";
 import type { RineConfig } from "../src/types.js";
@@ -115,7 +116,7 @@ export function makeTc(over: Partial<RineConfig> = {}): { tc: TransportContext; 
 	const ctrl = new AbortController();
 	const client = {
 		apiUrl: "https://rine.test",
-		configDir: "/tmp/rine-test",
+		dir: configDirAt("/tmp/rine-test"),
 		getJwt: vi.fn(async () => "jwt"),
 	} as unknown as RineClient;
 	const tc: TransportContext = {
