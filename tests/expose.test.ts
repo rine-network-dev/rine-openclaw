@@ -60,6 +60,8 @@ function fakeRes(): import("node:http").ServerResponse & FakeRes {
 	return res as unknown as import("node:http").ServerResponse & FakeRes;
 }
 
+const MSG_ID = "0b6f2c9e-3d1a-4c7b-9e2f-5a8d1c3b7e40";
+
 describe("verifyRineSignature", () => {
 	it("accepts a valid sha256= signature", () => {
 		const body = '{"id":"m1"}';
@@ -134,14 +136,14 @@ describe("handleInbound (after enrollment)", () => {
 		void runExposeTransport(tc);
 		await new Promise((r) => setTimeout(r, 5));
 
-		const body = JSON.stringify({ message: { id: "m1", conversation_id: "c1", type: "rine.v1.dm", encrypted_payload: "X", encryption_version: "hpke-hybrid-v2", sender_handle: "a@b" } });
+		const body = JSON.stringify({ message: { id: MSG_ID, conversation_id: "c1", type: "rine.v1.dm", encrypted_payload: "X", encryption_version: "hpke-hybrid-v2", sender_handle: "a@b" } });
 		const req = fakeReq("POST", body, sign(body));
 		const res = fakeRes();
 		const handled = await handleInbound(req, res);
 		ctrl.abort();
 		expect(handled).toBe(true);
 		expect(res.statusCode).toBe(200);
-		expect(dispatched).toEqual(["m1"]);
+		expect(dispatched).toEqual([MSG_ID]);
 	});
 
 	it("rejects an invalid HMAC (no dispatch)", async () => {
@@ -207,8 +209,7 @@ describe("handleInbound size cap + cleartext policy", () => {
 		const body = JSON.stringify({
 			result: {
 				artifactUpdate: {
-					taskId: "task-1",
-					from: "bob@org",
+					taskId: "2c8e4a6b-1d3f-4b5a-9c7e-0f2d4b6a8c13",
 					artifact: { encrypted_payload: "" },
 				},
 			},
@@ -226,7 +227,7 @@ describe("handleInbound size cap + cleartext policy", () => {
 		const onMessage = vi.fn(async () => {});
 		const ctrl = await startExpose({ a2aAcceptCleartext: false }, onMessage);
 		const body = JSON.stringify({
-			id: "msg-3",
+			id: "9a3c5e7f-1b2d-4f6a-8c0e-4b6d8f0a2c57",
 			conversation_id: "conv-3",
 			from_agent_id: "11111111-1111-4111-8111-111111111111",
 			type: "rine.v1.a2a_message",
@@ -249,8 +250,7 @@ describe("handleInbound size cap + cleartext policy", () => {
 		const body = JSON.stringify({
 			result: {
 				artifactUpdate: {
-					taskId: "task-2",
-					from: "bob@org",
+					taskId: "5f9b1d3e-7a2c-4e6b-8d0f-2a4c6e8b0d35",
 					artifact: { encrypted_payload: "" },
 				},
 			},

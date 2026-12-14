@@ -4,6 +4,7 @@ import {
 	type HttpClient,
 	type MessageRead,
 	type OpenInboundArgs,
+	UUID_RE,
 } from "@rine-network/core";
 import type { AllowDecision, RineInbound } from "./types.js";
 
@@ -17,6 +18,16 @@ export function wireRowOf(msg: Pick<RineInbound, "type" | "encryptionVersion">) 
 
 function str(v: unknown): string | undefined {
 	return typeof v === "string" && v !== "" ? v : undefined;
+}
+
+/**
+ * An id as the rine relay issues it: a UUID, or nothing. A webhook body's ids end up in
+ * the line that wakes the model (`messageMarker`), so a body carrying anything else is
+ * not a rine message and is ignored.
+ */
+function uuidOf(v: unknown): string | undefined {
+	const s = str(v);
+	return s && UUID_RE.test(s) ? s : undefined;
 }
 
 /**
@@ -92,7 +103,7 @@ export function normalizeStandardWebhook(body: unknown): RineInbound | undefined
 		(obj.message as MessageRead | undefined) ??
 		(obj.data as MessageRead | undefined) ??
 		(obj as unknown as MessageRead);
-	if (!inner || typeof inner !== "object" || typeof inner.id !== "string") {
+	if (!inner || typeof inner !== "object" || !uuidOf(inner.id)) {
 		return undefined;
 	}
 	return normalizeRineEvent(inner);
@@ -102,9 +113,11 @@ export function normalizeStandardWebhook(body: unknown): RineInbound | undefined
  * Normalize an A2A per-task push (`result.artifactUpdate` JSON-RPC envelope).
  * taskId == contextId == conversationId. Returns undefined if the shape doesn't match.
  *
- * SECURITY: `from` (→ `fromHandle`) is self-reported by the A2A producer. The webhook
- * HMAC proves the *channel* (the rine relay) is genuine, not that the asserted sender is
- * who they claim — treat the handle as unverified for any trust decision.
+ * SECURITY: the webhook HMAC proves the *channel* (the rine relay) is genuine, and the
+ * relay's envelope names no sender and no type (`build_a2a_payload` on the server). So
+ * the sender is always the fixed `"a2a"` and the type always `A2A_MESSAGE_TYPE`; a
+ * `from` or `type` in the body is never read, and cannot pass an `allowFrom` entry.
+ * Ids must be UUIDs (see `uuidOf`).
  */
 export function normalizeA2A(body: unknown): RineInbound | undefined {
 	if (!body || typeof body !== "object") return undefined;
@@ -113,14 +126,14 @@ export function normalizeA2A(body: unknown): RineInbound | undefined {
 	const upd = (result as Record<string, unknown>).artifactUpdate;
 	if (!upd || typeof upd !== "object") return undefined;
 	const u = upd as Record<string, unknown>;
-	const taskId = str(u.taskId) ?? str(u.contextId);
+	const taskId = uuidOf(u.taskId) ?? uuidOf(u.contextId);
 	if (!taskId) return undefined;
 	const artifact = (u.artifact as Record<string, unknown> | undefined) ?? {};
 	return {
-		id: str(u.artifactId) ?? str(artifact.artifactId) ?? taskId,
+		id: uuidOf(artifact.artifactId) ?? taskId,
 		conversationId: taskId,
-		fromHandle: str(u.from) ?? "a2a",
-		type: str(u.type) ?? A2A_MESSAGE_TYPE,
+		fromHandle: "a2a",
+		type: A2A_MESSAGE_TYPE,
 		isGroup: false,
 		encryptedPayload: str(artifact.encrypted_payload) ?? "",
 		encryptionVersion:

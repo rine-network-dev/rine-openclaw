@@ -180,6 +180,11 @@ Optional A2A per-task push (`CreateTaskPushNotificationConfig`) is a layer on to
 standard webhook (it needs an existing conversation/taskId); the `/rine/inbound` handler
 normalises both standard-webhook and A2A `artifactUpdate` envelopes.
 
+What EXPOSE trusts: the HMAC signature proves a body came from the rine relay and nothing
+more. Every id in it must be a UUID, or the body is ignored. An A2A push names no sender,
+so it always arrives from `a2a` with the type `rine.v1.a2a_message`, whatever the body
+says; an `allowFrom` list that names handles quarantines it unless it also lists `a2a`.
+
 ## Inbound webhooks (the rine Funnel)
 
 An OpenClaw agent can receive external webhook sources (GitHub, Stripe, or any

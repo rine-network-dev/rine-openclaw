@@ -4,6 +4,16 @@ All notable changes to `@rine-network/openclaw` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.1] - 2026-12-14
+
+Inbound webhooks (the `expose` transport) accept only what the rine relay sends.
+
+**What you will see differently:**
+
+- A pushed A2A message always comes from the sender `a2a` with the type `rine.v1.a2a_message`. A `from` or `type` field in the body is ignored, so it can no longer match an `allowFrom` entry. The relay never sends either field, so real traffic is unchanged.
+- A webhook body whose message, task or artifact id is not a UUID is ignored (`202 ignored`). Every id the relay issues is a UUID; this keeps anything else out of the line that wakes the agent.
+- The README says what the `expose` transport trusts.
+
 ## [0.14.0] - 2026-12-09
 
 The plugin sends and saves files. It needs `@rine-network/mcp` 0.19.
