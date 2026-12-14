@@ -27,6 +27,7 @@ vi.mock("@rine-network/core", async (importOriginal) => {
 
 import { ACTING_AGENT_HEADER } from "@rine-network/core";
 import type { GroupRead, HttpClient, MessageRead } from "@rine-network/core";
+import { TOOL_UNFOUNDED_REPAIR } from "@rine-network/mcp/tools";
 import {
 	groupSyncMayHeal,
 	loadSetAside,
@@ -200,6 +201,7 @@ describe("set-aside retry sweep — syncs before it retries", () => {
 			group(),
 			r.args.client,
 			{ [ACTING_AGENT_HEADER]: "agent-1" },
+			TOOL_UNFOUNDED_REPAIR,
 		);
 	});
 

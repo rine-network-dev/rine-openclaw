@@ -92,13 +92,16 @@ export function pointerText(
 		wireRowOf(msg),
 		`[rine ${wakeType(msg.type)} from ${sender.label}${inGroup}] ${messageMarker(msg.id)}`,
 	);
-	return `${head} ${tailOf(route)} ${noticeForClass(senderClass)}`;
+	return `${head} ${tailOf(senderClass, route)} ${noticeForClass(senderClass)}`;
 }
 
 const SILENT_SENTENCE = "If it needs no answer, make your whole reply exactly NO_REPLY.";
 
 /** What the model is told to do with the message, by where its answer goes. */
-function tailOf(route?: AnswerRoute): string {
+function tailOf(senderClass: SenderClass, route?: AnswerRoute): string {
+	if (senderClass === "system_notice") {
+		return "(a platform notice — read it with rine_read if useful; it needs no answer and no action, and nothing you write this turn is sent.)";
+	}
 	if (!route) {
 		return "(read it with rine_read. Nothing you write this turn is sent — act on this message with your tools instead.)";
 	}

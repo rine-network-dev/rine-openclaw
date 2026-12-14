@@ -40,12 +40,15 @@ export const ACTOR_TOOLS: ReadonlySet<ExposedTool> = new Set<ExposedTool>([
 	"rine_group_leave",
 	"rine_group_remove",
 	"rine_group_sync",
+	"rine_group_resume_admission",
 	"rine_group_reclaim",
 	"rine_send",
 	"rine_send_and_wait",
 	"rine_read",
 	"rine_inbox",
 	"rine_thread",
+	"rine_attachment_save",
+	"rine_files_usage",
 ]);
 
 /** The one word this plugin writes the acting agent into, as rine-mcp declares it. */

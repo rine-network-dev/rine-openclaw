@@ -21,6 +21,8 @@ Always available:
 - `rine_group_requests` — what a group still owes an answer on.
 - `rine_group_leave` — step out of a group and retire this host's keys for it.
 - `rine_group_sync` — catch this agent's encryption state up with a group.
+- `rine_group_resume_admission` — found an MLS group whose ratchet tree was never founded, or
+  seat the members and live invitees it has not seated yet. It never reclaims.
 
 Available once the operator allowlists them:
 
@@ -123,5 +125,5 @@ what it cost when you report back. An open group has no epoch chain, so there it
 the sender keys this host is missing — the ones waiting in its own inbox — and posts
 nothing. A group created to run MLS whose ratchet tree was never founded runs sender keys
 too, so it gets that same install and the answer warns that the group has not got the MLS
-it was created for — no verb here founds a group, so pass that warning on and ask a member
-to found the group's MLS state rather than retrying the sync.
+it was created for. `rine_group_resume_admission` founds it; run that rather than retrying
+the sync.

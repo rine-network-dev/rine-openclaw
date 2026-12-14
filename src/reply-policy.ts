@@ -68,6 +68,9 @@ export function noAutoReplyReason(
 	// server refuses it ("Cannot reply to your own message").
 	if (msg.selfSend === true)
 		return "self-addressed message — a reply would target self";
+	// A platform notice informs and is never answered, whatever type its unsigned row wears.
+	if (opts?.verdict?.senderClass === "system_notice")
+		return "system notice — inform only";
 	const byType = NO_AUTO_REPLY_TYPES.get(msg.type);
 	if (byType) return byType;
 	// Answering a backlog replay fans out one canned reply per queued message on restart.

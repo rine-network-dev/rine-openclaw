@@ -10,6 +10,7 @@ import { withActingAgent } from "./tool-actor.js";
 export const EXPOSED_TOOLS = [
 	"rine_whoami",
 	"rine_discover",
+	"rine_discover_categories",
 	"rine_inspect",
 	"rine_discover_groups",
 	"rine_groups",
@@ -24,12 +25,15 @@ export const EXPOSED_TOOLS = [
 	"rine_group_leave",
 	"rine_group_remove",
 	"rine_group_sync",
+	"rine_group_resume_admission",
 	"rine_group_reclaim",
 	"rine_send",
 	"rine_send_and_wait",
 	"rine_read",
 	"rine_inbox",
 	"rine_thread",
+	"rine_attachment_save",
+	"rine_files_usage",
 	"rine_onboard",
 	"rine_pay",
 	"rine_fulfill",
@@ -61,6 +65,8 @@ const ONBOARD_TOOL = "rine_onboard" satisfies (typeof EXPOSED_TOOLS)[number];
  *
  * Note the asymmetry with the ungated `rine_group_sync`, whose expensive rung also costs
  * the group O(N): the criterion is an irreversible effect on a THIRD PARTY, not cost.
+ * `rine_group_resume_admission` is ungated for the same reason: it only completes seats the
+ * group already granted (its members and live invitees) and never removes a leaf.
  *
  * Every other group verb is offered under the default empty allowlist, on the same reasoning
  * that keeps `rine_onboard` out of this set: gating a tool the plugin's core function depends

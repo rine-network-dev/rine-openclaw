@@ -4,7 +4,8 @@
  *
  * The handle on an inbound is not covered by the sender's signature, so it is a label and
  * never evidence. For the operator's own message every one of these comes from the pin the
- * channel was configured with. For anyone else it comes from the sanitised handle, except
+ * channel was configured with, and so is a platform notice's (signed by the same seat, but
+ * carrying no authority, so its label never says "operator"). For anyone else it comes from the sanitised handle, except
  * that a handle written like the console seat's (the pinned seat handle, or the local part
  * `ops`) shows the sender's agent id instead: a stranger named `ops@somewhere` must not read as the operator, and
  * the seat's own message that did not earn operator class must not read as one either.
@@ -32,8 +33,17 @@ export function wakeSender(
 	verdict: OperatorVerdict,
 	pin: OperatorPin | null,
 ): WakeSender {
-	if (verdict.senderClass !== "other" && pin !== null) {
-		return { id: pin.agentId, label: `your operator (${pin.agentId})` };
+	if (pin !== null) {
+		// Each class is named: a class added later must not inherit the operator's label.
+		if (verdict.senderClass === "operator" || verdict.senderClass === "operator_history") {
+			return { id: pin.agentId, label: `your operator (${pin.agentId})` };
+		}
+		if (verdict.senderClass === "system_notice") {
+			return {
+				id: pin.agentId,
+				label: `rine platform via your operator's console (${pin.agentId})`,
+			};
+		}
 	}
 	const handle = cleanHandle(msg.fromHandle);
 	const id =

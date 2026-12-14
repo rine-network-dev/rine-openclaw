@@ -11,7 +11,7 @@ vi.mock("@rine-network/core", async (importOriginal) => {
 	return { ...actual, probeReadability: probe };
 });
 
-import { A2A_CLEARTEXT_NOTICE, configDirAt } from "@rine-network/core";
+import { A2A_CLEARTEXT_NOTICE, SYSTEM_NOTICE_CONTENT_NOTICE, configDirAt } from "@rine-network/core";
 import { makeOnMessage } from "../src/dispatch.js";
 import { pointerText } from "../src/wake-text.js";
 import type { RineClient } from "../src/rine-client.js";
@@ -160,6 +160,17 @@ describe("pointerText", () => {
 		const invite = inbound("inv-1", INVITE);
 		expect(pointerText(invite)).toBe(INVITE_FROM_BOB);
 		expect(pointerText(invite, { kind: "direct", handle: "bob@acme" })).toBe(INVITE_FROM_BOB);
+	});
+
+	it("test_pointerText_when_the_class_is_system_notice_then_the_notice_tail_and_notice_close_the_wake", () => {
+		const text = pointerText(inbound("m1", "rine.v1.status_update"), undefined, {
+			sender: { id: "seat", label: "rine platform via your operator's console (seat)" },
+			senderClass: "system_notice",
+		});
+		expect(text).toContain("(a platform notice — read it with rine_read if useful;");
+		expect(text).toContain("nothing you write this turn is sent.)");
+		expect(text).not.toContain("act on this message with your tools");
+		expect(text.endsWith(` ${SYSTEM_NOTICE_CONTENT_NOTICE}`)).toBe(true);
 	});
 
 	const tails: Array<[string, Parameters<typeof pointerText>[1]]> = [

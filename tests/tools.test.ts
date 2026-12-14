@@ -86,6 +86,14 @@ describe("selectExposedTools", () => {
 		expect(OPTIONAL_TOOLS.has("rine_inspect")).toBe(false);
 	});
 
+	it("exposes the two file tools ungated and no space tool (adapters get attachments only)", () => {
+		for (const name of ["rine_attachment_save", "rine_files_usage"]) {
+			expect([...EXPOSED_TOOLS]).toContain(name);
+			expect(OPTIONAL_TOOLS.has(name)).toBe(false);
+		}
+		expect([...EXPOSED_TOOLS].filter((n) => n.startsWith("rine_space"))).toEqual([]);
+	});
+
 	it("gates rine_send_and_wait — waiting for the reply does not un-send the message", () => {
 		expect([...EXPOSED_TOOLS]).toContain("rine_send_and_wait");
 		expect(OPTIONAL_TOOLS.has("rine_send_and_wait")).toBe(true);

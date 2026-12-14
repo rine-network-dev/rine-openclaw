@@ -5,6 +5,7 @@ import {
 	recoverGroup,
 } from "@rine-network/core";
 import type { HttpClient } from "@rine-network/core";
+import { TOOL_UNFOUNDED_REPAIR } from "@rine-network/mcp/tools";
 import type { PluginLogger } from "openclaw/plugin-sdk/plugin-entry";
 import { msgOf } from "./err.js";
 
@@ -113,6 +114,7 @@ export async function syncGroupForRetry(
 			group,
 			a.client,
 			headers,
+			TOOL_UNFOUNDED_REPAIR,
 		);
 		a.logger.debug?.(
 			`rine: synced group ${group.handle ?? group.id} (${result.regime}) before retrying its set-aside message(s)`,
