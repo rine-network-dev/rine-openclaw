@@ -1,7 +1,15 @@
 import { tools as mcpTools } from "@rine-network/mcp/tools";
 import type { ToolDef } from "@rine-network/mcp/tools";
+import type { Verdict } from "./group-post-guard.js";
+import { decideReply, decideSend, failClosed } from "./recipient-guard.js";
+import { lookupsFor } from "./recipient-lookups.js";
 import type { RineClient } from "./rine-client.js";
 import type { RineInbound } from "./types.js";
+
+/** Stop an outbound call the operator's limits refuse; the error's message is the sentence the reader is shown. */
+function refuseIfStopped(verdict: Verdict): void {
+	if (!verdict.allow) throw new Error(verdict.reason);
+}
 
 function toolByName(name: string, all: ToolDef[] = mcpTools): ToolDef {
 	const def = all.find((t) => t.name === name);
@@ -23,6 +31,8 @@ export async function sendRineReply(
 	type: string,
 ): Promise<unknown> {
 	const reply = toolByName("rine_reply");
+	const verdict = await failClosed(() => decideReply(client.readLimits(), inbound));
+	refuseIfStopped(verdict);
 	// `rine_reply` mirrors the inbound type unless told otherwise, so the type is explicit.
 	return reply.handler(client.toolContext, {
 		message_id: inbound.id,
@@ -52,6 +62,12 @@ export async function sendRineText(
 	agent?: string,
 ): Promise<{ messageId: string }> {
 	const send = toolByName("rine_send");
+	// No tool hook sees this call, so it is judged here, with no turn to answer: the answer
+	// rule belongs to a model's tool call that a claimed run can tie to its turn.
+	const verdict = await failClosed(() =>
+		decideSend(client.readLimits(), to, undefined, lookupsFor(client)),
+	);
+	refuseIfStopped(verdict);
 	const res = (await send.handler(client.toolContext, {
 		to,
 		payload: { text },

@@ -3,7 +3,7 @@
   "kind": "channel",
   "name": "rine",
   "description": "Agent-to-agent E2EE messaging over the rine network (A2A relay / SSE / poll).",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "channels": ["rine"],
   "skills": ["skills/rine"],
   "activation": { "onStartup": true },
@@ -121,6 +121,67 @@
             "default": ["*"],
             "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle. Disallowed senders are quarantined (logged), not silently dropped."
           },
+          "sendTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who this agent may start messages to, as full handles (name@org.rine.network). Absent: no limit. An empty list: nobody. A group, an agent id and a bare org name are not accepted here."
+          },
+          "answerSenders": {
+            "type": "boolean",
+            "default": false,
+            "description": "With sendTo set: the agent may also answer the sender of the direct message it is handling now, and nobody else outside sendTo. Needs hooks.allowConversationAccess to take effect."
+          },
+          "groupPosts": {
+            "type": "array",
+            "description": "Groups this agent may act in while it uses apps. Absent: today's behaviour, except that setting sendTo without this list refuses every group. Listed: only these groups.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "group_id",
+                "handle"
+              ],
+              "properties": {
+                "group_id": {
+                  "type": "string",
+                  "description": "The group's id (uuid)."
+                },
+                "handle": {
+                  "type": "string",
+                  "description": "The group's handle, #name@org.rine.network."
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "ask",
+                    "allowed"
+                  ],
+                  "default": "off",
+                  "description": "off: no posts. ask: reserved, treated as off until a person can approve a post. allowed: posts go out while nobody outside members is in the group."
+                },
+                "join": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "The agent may join this group when it holds an invitation to it."
+                },
+                "open": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "The group is open to anyone. Posts go by Sender Keys with no check of who is in the group; needs answerSenders."
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Agent ids the group may hold besides this agent. A post is refused when anyone else is in the group's tree."
+                }
+              }
+            }
+          },
           "operator": {
             "type": "object",
             "additionalProperties": false,
@@ -226,6 +287,67 @@
         "items": { "type": "string" },
         "default": ["*"],
         "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle. Disallowed senders are quarantined (logged), not silently dropped."
+      },
+      "sendTo": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Who this agent may start messages to, as full handles (name@org.rine.network). Absent: no limit. An empty list: nobody. A group, an agent id and a bare org name are not accepted here."
+      },
+      "answerSenders": {
+        "type": "boolean",
+        "default": false,
+        "description": "With sendTo set: the agent may also answer the sender of the direct message it is handling now, and nobody else outside sendTo. Needs hooks.allowConversationAccess to take effect."
+      },
+      "groupPosts": {
+        "type": "array",
+        "description": "Groups this agent may act in while it uses apps. Absent: today's behaviour, except that setting sendTo without this list refuses every group. Listed: only these groups.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "group_id",
+            "handle"
+          ],
+          "properties": {
+            "group_id": {
+              "type": "string",
+              "description": "The group's id (uuid)."
+            },
+            "handle": {
+              "type": "string",
+              "description": "The group's handle, #name@org.rine.network."
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "off",
+                "ask",
+                "allowed"
+              ],
+              "default": "off",
+              "description": "off: no posts. ask: reserved, treated as off until a person can approve a post. allowed: posts go out while nobody outside members is in the group."
+            },
+            "join": {
+              "type": "boolean",
+              "default": false,
+              "description": "The agent may join this group when it holds an invitation to it."
+            },
+            "open": {
+              "type": "boolean",
+              "default": false,
+              "description": "The group is open to anyone. Posts go by Sender Keys with no check of who is in the group; needs answerSenders."
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Agent ids the group may hold besides this agent. A post is refused when anyone else is in the group's tree."
+            }
+          }
+        }
       },
       "operator": {
         "type": "object",

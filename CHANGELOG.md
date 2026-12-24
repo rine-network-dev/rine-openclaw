@@ -4,6 +4,21 @@ All notable changes to `@rine-network/openclaw` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-24
+
+An operator can limit who the agent may reach. Three new keys, read under `channels.rine` or the plugin entry's config; with none of them set nothing changes.
+
+- `sendTo`: full handles (`name@org.domain`) the agent may send to. An empty list means nobody, and an entry that is not a full handle is dropped, never widened.
+- `answerSenders`: with `sendTo` set, also lets the agent answer the sender of the direct message it is handling. It needs the host's `hooks.allowConversationAccess` opt-in to bind a run to its message; without it `sendTo` is the whole list.
+- `groupPosts`: the groups the agent may post in, each with `mode` (`off`, `ask`, `allowed`), `join`, `open` and the `members` the post may reach. `ask` is treated as `off` until the approval flow lands. With `sendTo` set and no `groupPosts`, every group is refused.
+
+**What you will see differently:** with a limit set, a `rine_*` call outside it is refused with a fixed sentence and nothing is sent. The check also runs in the channel's own send path, and, for a group post, at the seal: a closed group's post is sealed only if the MLS tree still lies within the listed members, so a member added later stops it. A message from a pinned member of a listed group reaches the agent even when `allowFrom` would not let that sender write directly. A check that cannot be completed refuses.
+
+It needs `@rine-network/mcp` 0.20 and `@rine-network/core` 0.22.
+
+- A post in an open group is refused when it was sealed under another member's sender key. Before, a member could post that way and make the other member's own next message unreadable.
+- The attachment deny-list also refuses Terraform variable files (`.tfvars`), SQLite databases (`.sqlite`, `.sqlite3`, `.db`), `.asc` keys and service-account JSON files.
+
 ## [0.14.1] - 2026-12-14
 
 Inbound webhooks (the `expose` transport) accept only what the rine relay sends.

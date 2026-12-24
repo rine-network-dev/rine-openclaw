@@ -18,6 +18,7 @@ import type {
 import type { ToolContext } from "@rine-network/mcp/tools";
 import type { PluginLogger } from "openclaw/plugin-sdk/plugin-entry";
 import type { ResolvedIdentity } from "./config.js";
+import { type ReadLimits, groupScopeFrom, readLiveConfig } from "./live-config.js";
 import { type PollResult, pollCount } from "./poll-count.js";
 import type { RineConfig } from "./types.js";
 
@@ -42,6 +43,10 @@ export interface RineClient {
 	 * caller never confuses a dead token for an empty inbox.
 	 */
 	pollCount: (pollUrl: string, signal?: AbortSignal) => Promise<PollResult>;
+	/** The limits on who this agent may reach, read from the host's live config at each call. */
+	readLimits: ReadLimits;
+	/** The agent this client signs in as, or `undefined` before the install has an identity. */
+	agentId: () => string | undefined;
 	/** Fetch new messages for an agent (auth). */
 	fetchNewMessages: (agentId: string, limit?: number) => Promise<MessageRead[]>;
 	/** Mark messages delivered (auth) — at-least-once after successful dispatch. */
@@ -109,6 +114,7 @@ export function operatorSetting(
 export function buildRineClient(
 	creds: ResolvedIdentity,
 	operator?: ToolContext["operator"],
+	readLimits: ReadLimits = readLiveConfig,
 ): RineClient {
 	const { dir, ownerDir, apiUrl } = creds;
 	const runtimeDirs: AgentOnlyDirs = { configDir: dir.path, agentOnly: true };
@@ -125,6 +131,9 @@ export function buildRineClient(
 		apiUrl,
 		refreshIdentity: runtime.refreshIdentity,
 		operator,
+		// Every client the plugin builds carries the seal-time check, so a send that never passes
+		// the tool hook (the channel's outbound adapter, an auto-answer) is held to the same limit.
+		groupPostScope: groupScopeFrom(readLimits),
 	};
 
 	// Built on first use: resolving the owner dir loads `root.key`, which a runtime that
@@ -170,6 +179,8 @@ export function buildRineClient(
 		apiUrl,
 		getJwt,
 		pollCount,
+		readLimits,
+		agentId: () => currentAuth()?.agentId,
 		fetchNewMessages,
 		markDelivered,
 		sweepEscrowAtStart,

@@ -42,6 +42,12 @@ export type Turn = {
 	runs: Set<string>;
 	/** Whether the model's last answer on a run bound to this turn was the silent token. */
 	silent: boolean;
+	/**
+	 * The one handle a tool may answer during this turn when `answerSenders` is set: the sender of a
+	 * direct message the server authenticated, lower-cased. Absent for a group turn and for a
+	 * message whose sender the server did not authenticate.
+	 */
+	answers?: string;
 };
 
 type State = { sends: Map<string, Send[]>; turns: Map<string, Turn[]> };
@@ -70,9 +76,15 @@ function turnsRunning(sessionKey: string): number {
 }
 
 /** A turn starts on the session; the first one drops whatever a run nobody dispatched left. */
-export function openTurn(sessionKey: string, messageId: string): Turn {
+export function openTurn(sessionKey: string, messageId: string, answers?: string): Turn {
 	if (turnsRunning(sessionKey) === 0) state.sends.delete(sessionKey);
-	const turn: Turn = { sessionKey, marker: messageMarker(messageId), runs: new Set(), silent: false };
+	const turn: Turn = {
+		sessionKey,
+		marker: messageMarker(messageId),
+		runs: new Set(),
+		silent: false,
+		...(answers ? { answers: answers.toLowerCase() } : {}),
+	};
 	state.turns.set(sessionKey, [...(state.turns.get(sessionKey) ?? []), turn]);
 	return turn;
 }
@@ -98,10 +110,16 @@ export function claimRun(sessionKey: string, runId: string, prompt: string): voi
 	if (named.length === 1) named[0]?.runs.add(runId);
 }
 
+/** The turn a host run is bound to, and no other: a turn running alone does not count. */
+export function claimedTurn(sessionKey: string, runId: string | undefined): Turn | undefined {
+	if (runId === undefined) return undefined;
+	return (state.turns.get(sessionKey) ?? []).find((t) => t.runs.has(runId));
+}
+
 /** The turn a record made in a host run belongs to: the run's own, else the turn running alone. */
 function ownerOf(sessionKey: string, runId: string | undefined): Turn | undefined {
 	const turns = state.turns.get(sessionKey) ?? [];
-	return turns.find((t) => runId !== undefined && t.runs.has(runId)) ?? (turns.length === 1 ? turns[0] : undefined);
+	return claimedTurn(sessionKey, runId) ?? (turns.length === 1 ? turns[0] : undefined);
 }
 
 /** A model call of a host run ended: its turn is silent if the last thing the model said was the silent token. */

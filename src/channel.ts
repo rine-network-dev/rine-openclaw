@@ -42,7 +42,8 @@ const rineOutbound: ChannelOutboundAdapter = {
 				"rine: no agent identity at the resolved config directory — run rine_onboard or set RINE_CONFIG_DIR.",
 			);
 		}
-		const client = buildRineClient(creds);
+		// The config the host handed this call is the limit in force for it, and the client lives for this call only.
+		const client = buildRineClient(creds, undefined, () => config);
 		const { messageId } = await sendRineText(client, ctx.to, ctx.text, config.agentId);
 		return { channel: "rine", messageId };
 	},

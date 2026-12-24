@@ -5,6 +5,7 @@ import manifest from "./openclaw.plugin.json" with { type: "json" };
 import { rinePlugin } from "./src/channel.js";
 import { resolveRineConfigFromCfg, readRineIdentity } from "./src/config.js";
 import { buildRineClient, operatorSetting } from "./src/rine-client.js";
+import { registerRecipientGuard } from "./src/recipient-guard-hook.js";
 import { registerSendGuard } from "./src/send-guard-hook.js";
 import { registerSilentTurnHook } from "./src/silent-turn-hook.js";
 import { registerToolAnswerHook } from "./src/tool-answer-hook.js";
@@ -35,8 +36,9 @@ export type RineChannelPluginEntry = {
 	setChannelRuntime?: (runtime: PluginRuntime) => void;
 };
 
-/** Registers the host hooks (repeat-send guard, silent-turn `llm_output`, tool-answer `after_tool_call` and `llm_input`) via `registerCapabilities`. */
+/** Registers the host hooks (recipient limit, repeat-send guard, silent-turn `llm_output`, tool-answer `after_tool_call` and `llm_input`) via `registerCapabilities`. */
 function registerHostHooks(api: OpenClawPluginApi): void {
+	registerRecipientGuard(api);
 	registerSendGuard(api);
 	registerSilentTurnHook(api);
 	registerToolAnswerHook(api);

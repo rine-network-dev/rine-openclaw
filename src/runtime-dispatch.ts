@@ -8,6 +8,7 @@ import { deliverTurn, type AnswerRoute } from "./deliver-turn.js";
 import { msgOf } from "./err.js";
 import type { RineClient } from "./rine-client.js";
 import { noAutoReplyReason } from "./reply-policy.js";
+import { answerableSender } from "./recipient-guard.js";
 import { closeTurn, openTurn } from "./tool-answers.js";
 import type { RineInbound } from "./types.js";
 import { wakeSender } from "./wake-identity.js";
@@ -60,7 +61,7 @@ export function makeRuntimeDispatcher(params: {
 		});
 		let dispatchErr: unknown;
 		// A record left by a run this plugin did not dispatch must not silence this turn: err toward delivering.
-		const turn = openTurn(sessionKey, msg.id);
+		const turn = openTurn(sessionKey, msg.id, answerableSender(msg));
 		try {
 			await dispatchInboundDirectDmWithRuntime({
 				cfg,

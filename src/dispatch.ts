@@ -2,12 +2,12 @@ import { probeReadability } from "@rine-network/core";
 import type { DispatchOpts, OnMessage, OnMessageDeps } from "./dispatch-words.js";
 import { consumeHiddenFrame } from "./control-frame-route.js";
 import { msgOf } from "./err.js";
-import { isAllowed, readabilityArgsFor } from "./inbound.js";
+import { isAllowed, isPinnedGroupMember, readabilityArgsFor } from "./inbound.js";
 import { makeWakeClassifier } from "./operator-wake.js";
 import { isDispatchable } from "./setaside.js";
 import { makeSetAside } from "./setaside-route.js";
 import { startSweepSchedule } from "./setaside-schedule.js";
-import type { RineInbound } from "./types.js";
+import type { GroupPostEntry, RineInbound } from "./types.js";
 
 export * from "./dispatch-words.js";
 
@@ -50,6 +50,19 @@ export function makeOnMessage(deps: OnMessageDeps): OnMessage {
 	}
 
 	/**
+	 * The pinned-member list as the host holds it now, so turning a group Off or removing a member
+	 * takes effect on the next message, as it does for posting. A config that cannot be read pins
+	 * no one: the sender then falls back to `allowFrom` alone.
+	 */
+	function liveGroupPosts(): GroupPostEntry[] | undefined {
+		try {
+			return client.readLimits().groupPosts;
+		} catch {
+			return undefined;
+		}
+	}
+
+	/**
 	 * Is this sender disallowed? Logged exactly once per message id, here rather
 	 * than at either caller, because there are two: the live path asks before it
 	 * spends any crypto, and {@link deliver} asks again for the retry sweep, whose
@@ -62,6 +75,7 @@ export function makeOnMessage(deps: OnMessageDeps): OnMessage {
 	 */
 	function quarantine(msg: RineInbound): boolean {
 		if (isAllowed(msg.fromHandle, config.allowFrom) === "allowed") return false;
+		if (isPinnedGroupMember(msg, liveGroupPosts())) return false;
 		if (!quarantined.has(msg.id)) {
 			quarantined.add(msg.id);
 			logger.warn(

@@ -68,6 +68,23 @@ export interface RinePaymentsConfig {
 	autoPay: boolean;
 }
 
+/** How far a group's posts are allowed while the agent uses apps. `ask` is held back until a person can approve a post. */
+export type GroupPostMode = "off" | "ask" | "allowed";
+
+/** One group the operator has decided how this agent may act in. */
+export interface GroupPostEntry {
+	groupId: string;
+	/** Lower-cased `#name@org` handle. */
+	handle: string;
+	mode: GroupPostMode;
+	/** The agent may join this group when it holds an invitation. */
+	join: boolean;
+	/** The group is open to anyone: posts go by Sender Keys with no check of who is in it. */
+	open: boolean;
+	/** Lower-cased agent ids the group's tree may hold besides this agent. */
+	members: string[];
+}
+
 /** Resolved plugin config (after defaults). Mirrors `openclaw.plugin.json` configSchema. */
 export interface RineConfig {
 	transport: "expose" | "sse" | "poll";
@@ -102,6 +119,15 @@ export interface RineConfig {
 	exposeBaseUrl?: string;
 	a2aAcceptCleartext: boolean;
 	allowFrom: string[];
+	/**
+	 * Who this agent may start messages to, as full handles. Absent means no limit; present and
+	 * empty means nobody. Never a trust anchor: it only narrows what the agent may do.
+	 */
+	sendTo?: string[];
+	/** Whether the agent may also answer the sender of the message it is handling. */
+	answerSenders: boolean;
+	/** The groups this agent may act in. Absent means today's behaviour, unless `sendTo` is set: then none. */
+	groupPosts?: GroupPostEntry[];
 	payments: RinePaymentsConfig;
 	/**
 	 * The console seat this agent treats as its operator, or `null` when none is

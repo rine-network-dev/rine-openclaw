@@ -11,6 +11,7 @@ import {
 	resolveOwnerDir,
 } from "@rine-network/core";
 import { CHANNEL_ID, SETASIDE_SWEEP_INTERVAL_MS } from "./constants.js";
+import { asGroupPosts, asSendTo } from "./limits-config.js";
 import type { RineConfig, RinePaymentsConfig } from "./types.js";
 
 const DEFAULTS = {
@@ -102,6 +103,9 @@ export function resolveRineConfig(raw: Record<string, unknown> = {}): RineConfig
 				? raw.a2aAcceptCleartext
 				: DEFAULTS.a2aAcceptCleartext,
 		allowFrom: asAllowFrom(raw.allowFrom),
+		sendTo: asSendTo(raw.sendTo),
+		answerSenders: raw.answerSenders === true,
+		groupPosts: asGroupPosts(raw.groupPosts),
 		operator: asOperatorPin(raw.operator),
 	};
 }

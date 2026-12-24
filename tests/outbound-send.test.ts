@@ -69,7 +69,10 @@ import { sendRineReply, sendRineText } from "../src/outbound.js";
 import type { RineClient } from "../src/rine-client.js";
 import type { RineInbound } from "../src/types.js";
 
-const fakeClient = { toolContext: { tag: "ctx" } } as unknown as RineClient;
+const fakeClient = {
+	toolContext: { tag: "ctx" },
+	readLimits: () => ({ answerSenders: false }),
+} as unknown as RineClient;
 
 function inbound(over: Partial<RineInbound> = {}): RineInbound {
 	return {

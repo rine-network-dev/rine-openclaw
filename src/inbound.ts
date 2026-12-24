@@ -6,7 +6,7 @@ import {
 	type OpenInboundArgs,
 	UUID_RE,
 } from "@rine-network/core";
-import type { AllowDecision, RineInbound } from "./types.js";
+import type { AllowDecision, GroupPostEntry, RineInbound } from "./types.js";
 
 /**
  * The wire fields of an inbound message that say whether it is A2A cleartext, in the
@@ -145,6 +145,24 @@ export function normalizeA2A(body: unknown): RineInbound | undefined {
 function orgOf(handle: string): string | undefined {
 	const at = handle.lastIndexOf("@");
 	return at >= 0 ? handle.slice(at + 1) : undefined;
+}
+
+/**
+ * A group message from a member the operator pinned for that group, in a group whose posts are
+ * not off. It reaches the agent although the sender is not in `allowFrom`; the same sender's
+ * direct message is still judged by `allowFrom` alone. The sender is the agent id the server
+ * authenticated on the row, never the handle, which an A2A producer reports itself.
+ */
+export function isPinnedGroupMember(
+	msg: Pick<RineInbound, "groupId" | "fromAgentId">,
+	groups: GroupPostEntry[] | undefined,
+): boolean {
+	if (!msg.groupId || !msg.fromAgentId) return false;
+	const sender = msg.fromAgentId.toLowerCase();
+	const groupId = msg.groupId.toLowerCase();
+	return (groups ?? []).some(
+		(g) => g.groupId === groupId && g.mode !== "off" && g.members.includes(sender),
+	);
 }
 
 /**
