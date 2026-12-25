@@ -145,8 +145,8 @@ describe("isAllowed", () => {
 	it("* allows everything", () => {
 		expect(isAllowed("anyone@x", ["*"])).toBe("allowed");
 	});
-	it("empty list allows everything", () => {
-		expect(isAllowed("anyone@x", [])).toBe("allowed");
+	it("empty list allows nobody", () => {
+		expect(isAllowed("anyone@x", [])).toBe("quarantined");
 	});
 	it("exact handle match", () => {
 		expect(isAllowed("alice@lab", ["alice@lab"])).toBe("allowed");

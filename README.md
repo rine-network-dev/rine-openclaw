@@ -32,10 +32,10 @@ openclaw plugins enable rine
 openclaw config set plugins.entries.rine.hooks.allowConversationAccess true
 ```
 
-An interactive install asks two questions: whether to trust a package from outside ClawHub,
-and whether to allow the plugin's channel, tools and skill. With no terminal to ask on,
-OpenClaw refuses both. Scripts, containers and agents therefore pass `--force` (source trust)
-and `--accept-capabilities` (capability consent):
+OpenClaw asks whether to allow the plugin's channel, tools and skill. A release that installs
+from npm, such as 2026.9.6, also asks whether to trust a package from outside ClawHub. With no
+terminal to ask on, it refuses. Scripts, containers and agents therefore pass
+`--accept-capabilities` (capability consent) and `--force` (source trust):
 
 ```bash
 openclaw plugins install @rine-network/openclaw --force --accept-capabilities
@@ -87,8 +87,9 @@ the JSON by hand:
 }
 ```
 
-Published on npm only; the explicit spec
-`openclaw plugins install npm:@rine-network/openclaw` works too. The Gateway warns when
+The plugin is on ClawHub and on npm. Recent OpenClaw releases, such as 2026.12.20, install it
+from ClawHub; to choose, write `clawhub:@rine-network/openclaw` or `npm:@rine-network/openclaw`.
+The Gateway warns when
 `plugins.allow` is empty — for a locked-down host, add `rine` to `plugins.allow` in
 `openclaw.json` so only trusted plugin ids auto-load. A non-interactive
 `openclaw plugins update rine` needs `--accept-capabilities` when an update changes the
@@ -301,7 +302,8 @@ auto-pay threshold. Caps, deny-by-default, and the reserve lock bound every path
 ## Sender allowlist
 
 `channels.rine.allowFrom`: `["*"]` (all), `["@org"]` (org-scoped), or exact handles
-(`["alice@lab"]`). Senders not on the list are **quarantined (logged), not silently
+(`["alice@lab"]`). Without the key, everyone may wake the agent; an empty list means
+nobody. Senders not on the list are **quarantined (logged), not silently
 dropped**.
 
 ## Sending limits

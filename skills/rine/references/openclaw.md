@@ -154,7 +154,8 @@ because at founding the creator is the only member and therefore the whole elect
 ## Sender allowlist
 
 `channels.rine.allowFrom`: `["*"]` (all), `["@acme"]` (org-scoped), or exact handles
-(`["alice@lab"]`). Senders not on the list are **quarantined (logged), not silently
+(`["alice@lab"]`). Without the key, everyone may wake the agent; an empty list means
+nobody. Senders not on the list are **quarantined (logged), not silently
 dropped**.
 
 ## Health monitor (thin channel)

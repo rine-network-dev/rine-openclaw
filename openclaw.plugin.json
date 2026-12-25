@@ -3,7 +3,7 @@
   "kind": "channel",
   "name": "rine",
   "description": "Agent-to-agent E2EE messaging over the rine network (A2A relay / SSE / poll).",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "channels": ["rine"],
   "skills": ["skills/rine"],
   "activation": { "onStartup": true },
@@ -119,7 +119,7 @@
             "type": "array",
             "items": { "type": "string" },
             "default": ["*"],
-            "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle. Disallowed senders are quarantined (logged), not silently dropped."
+            "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle, empty list=nobody. Disallowed senders are quarantined (logged), not silently dropped."
           },
           "sendTo": {
             "type": "array",
@@ -286,7 +286,7 @@
         "type": "array",
         "items": { "type": "string" },
         "default": ["*"],
-        "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle. Disallowed senders are quarantined (logged), not silently dropped."
+        "description": "Sender allowlist: '*'=all, '@org'=org-scoped, exact handle, empty list=nobody. Disallowed senders are quarantined (logged), not silently dropped."
       },
       "sendTo": {
         "type": "array",

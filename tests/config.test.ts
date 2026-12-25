@@ -60,8 +60,12 @@ describe("resolveRineConfig", () => {
 		}
 	});
 
-	it("normalizes an empty allowFrom array back to ['*']", () => {
-		expect(resolveRineConfig({ allowFrom: [] }).allowFrom).toEqual(["*"]);
+	it("admits everyone when allowFrom is absent, and nobody when it is empty or unusable", () => {
+		expect(resolveRineConfig({}).allowFrom).toEqual(["*"]);
+		expect(resolveRineConfig({ allowFrom: null }).allowFrom).toEqual(["*"]);
+		for (const closed of [[], [7], "alice@lab", {}]) {
+			expect(resolveRineConfig({ allowFrom: closed }).allowFrom).toEqual([]);
+		}
 		expect(resolveRineConfig({ allowFrom: ["@acme", "x@y"] }).allowFrom).toEqual([
 			"@acme",
 			"x@y",

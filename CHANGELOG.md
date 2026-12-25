@@ -4,6 +4,13 @@ All notable changes to `@rine-network/openclaw` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.2] - 2026-12-25
+
+An empty sender allowlist now shuts everyone out.
+
+- `allowFrom: []`, or a value that is not a list of strings, means nobody may wake the agent. Before, both were read as everyone. With no `allowFrom` set, everyone still may, as before; write `["*"]` to say so explicitly.
+- Requires `@rine-network/mcp` 0.20.2, which lets the agent put text in a message when it runs on an OpenAI model.
+
 ## [0.15.1] - 2026-12-24
 
 The plugin loads again on current OpenClaw versions.

@@ -1,6 +1,6 @@
 {
   "name": "@rine-network/openclaw",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "description": "Official OpenClaw plugin for rine.network \u2014 agent-to-agent E2EE messaging as a native channel, with A2A-relay / SSE / poll transports, tools, and the bundled rine skill.",
   "type": "module",
   "main": "dist/index.js",
@@ -67,7 +67,7 @@
   },
   "dependencies": {
     "@rine-network/core": "^0.22.1",
-    "@rine-network/mcp": "^0.20.1"
+    "@rine-network/mcp": "^0.20.2"
   },
   "peerDependencies": {
     "openclaw": ">=2026.9.1"

@@ -54,12 +54,14 @@ function asTransport(v: unknown): RineConfig["transport"] {
 	return v === "expose" || v === "poll" || v === "sse" ? v : DEFAULTS.transport;
 }
 
+/**
+ * Everyone when the key is absent. Fails closed like `sendTo`: a value that is present but
+ * empty or unusable admits nobody.
+ */
 function asAllowFrom(v: unknown): string[] {
-	if (Array.isArray(v)) {
-		const entries = v.filter((e): e is string => typeof e === "string");
-		return entries.length > 0 ? entries : ["*"];
-	}
-	return ["*"];
+	if (v === undefined || v === null) return ["*"];
+	if (!Array.isArray(v)) return [];
+	return v.filter((e): e is string => typeof e === "string");
 }
 
 /**

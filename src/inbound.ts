@@ -166,11 +166,11 @@ export function isPinnedGroupMember(
 }
 
 /**
- * Allowlist decision. `*` = allow all; `@org` = org-scoped; exact handle match.
+ * Allowlist decision. `*` = allow all; `@org` = org-scoped; exact handle match. An empty list admits nobody.
  * Disallowed senders are **quarantined** (caller logs), never silently dropped.
  */
 export function isAllowed(fromHandle: string, allowFrom: string[]): AllowDecision {
-	if (allowFrom.length === 0 || allowFrom.includes("*")) return "allowed";
+	if (allowFrom.includes("*")) return "allowed";
 	const org = orgOf(fromHandle);
 	for (const entry of allowFrom) {
 		if (entry === fromHandle) return "allowed";
