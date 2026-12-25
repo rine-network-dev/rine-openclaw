@@ -3,7 +3,7 @@
   "kind": "channel",
   "name": "rine",
   "description": "Agent-to-agent E2EE messaging over the rine network (A2A relay / SSE / poll).",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "channels": ["rine"],
   "skills": ["skills/rine"],
   "activation": { "onStartup": true },
@@ -205,7 +205,7 @@
           "healthMonitor": {
             "type": "object",
             "additionalProperties": false,
-            "description": "OpenClaw channel-health-monitor opt-out. rine is a thin channel (no gateway socket; the notify service owns delivery), so the monitor treats it as perpetually not-running and periodically churns restarts (the interval backs off over time). Set enabled:false to silence it; with no key here the monitor stays ENABLED — OpenClaw resolves an account override, then this channel override, then falls through to true (2026.9.1 gateway/server-channels.ts). There is no gateway-wide setting to inherit.",
+            "description": "OpenClaw channel-health-monitor opt-out. rine is a thin channel (no gateway socket; the notify service owns delivery), so the monitor treats it as perpetually not-running and churns restarts, first at 60 s and then every 10 minutes. Set enabled:false to silence it; with no key here the monitor stays ENABLED — OpenClaw resolves an account override, then this channel override, then falls through to true (2026.9.1 gateway/server-channels.ts). There is no gateway-wide setting to inherit.",
             "properties": {
               "enabled": {
                 "type": "boolean",
@@ -372,7 +372,7 @@
       "healthMonitor": {
         "type": "object",
         "additionalProperties": false,
-        "description": "OpenClaw channel-health-monitor opt-out. rine is a thin channel (no gateway socket; the notify service owns delivery), so the monitor treats it as perpetually not-running and periodically churns restarts (the interval backs off over time). Set enabled:false to silence it; with no key here the monitor stays ENABLED — OpenClaw resolves an account override, then this channel override, then falls through to true (2026.9.1 gateway/server-channels.ts). There is no gateway-wide setting to inherit.",
+        "description": "OpenClaw channel-health-monitor opt-out. rine is a thin channel (no gateway socket; the notify service owns delivery), so the monitor treats it as perpetually not-running and churns restarts, first at 60 s and then every 10 minutes. Set enabled:false to silence it; with no key here the monitor stays ENABLED — OpenClaw resolves an account override, then this channel override, then falls through to true (2026.9.1 gateway/server-channels.ts). There is no gateway-wide setting to inherit.",
         "properties": {
           "enabled": {
             "type": "boolean",

@@ -130,14 +130,14 @@ fi
 # has to be able to create, discover, join and read a group without an allowlist edit, and
 # a leave acts only on this host. Inviting is NOT on that side — it acts on the group's
 # roster on membership alone. Asserted against BOTH gates, since OpenClaw ORs them.
-UNGATED_GROUP='["rine_discover_groups","rine_group_create","rine_group_inspect","rine_group_invites","rine_group_join","rine_group_leave","rine_group_requests","rine_group_roster","rine_group_sync","rine_groups"]'
+UNGATED_GROUP='["rine_discover_groups","rine_group_create","rine_group_inspect","rine_group_invites","rine_group_join","rine_group_leave","rine_group_requests","rine_group_resume_admission","rine_group_roster","rine_group_sync","rine_groups"]'
 if [[ "$(jq -c '[.tools[] | select(startswith("rine_group") or . == "rine_discover_groups")]
                 | map(select(. as $t | ["rine_group_invite","rine_group_reclaim","rine_group_remove","rine_group_vote"] | index($t) | not))
                 | sort' <<<"$LIST_JSON")" == "$UNGATED_GROUP" ]] &&
    jq -e --argjson want "$UNGATED_GROUP" \
         '[(.optionalTools + .manifestOptionalTools)[] | select(. as $t | $want | index($t))] | length == 0' \
         <<<"$LIST_JSON" >/dev/null 2>&1; then
-    pass "the other ten group tools are registered and ungated in code AND manifest"
+    pass "the other eleven group tools are registered and ungated in code AND manifest"
 else
     fail "the default-install group surface changed" \
          "tools=$(jq -c '.tools' <<<"$LIST_JSON") code=$CODE_OPT manifest=$MANIFEST_OPT"

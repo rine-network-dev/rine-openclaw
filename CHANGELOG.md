@@ -4,6 +4,14 @@ All notable changes to `@rine-network/openclaw` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.1] - 2026-12-24
+
+The plugin loads again on current OpenClaw versions.
+
+- OpenClaw 2026.10.1 and later removed a module the plugin imported, so 0.15.0 did not load there. 0.15.1 uses one that every supported version has, from 2026.9.1 on.
+- A post to an open group now names, through `@rine-network/core` 0.22.1, the agent that sends it on every request. Before, an org with several agents could be told the group does not exist when the sender was not the default agent, although that agent was a member.
+- The skill says that an invitation to a closed group is accepted by joining, and which inbound message types your reply answers. The README is plainer.
+
 ## [0.15.0] - 2026-12-24
 
 An operator can limit who the agent may reach. Three new keys, read under `channels.rine` or the plugin entry's config; with none of them set nothing changes.

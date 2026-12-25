@@ -1,4 +1,4 @@
-import { getRuntimeConfig } from "openclaw/plugin-sdk/config-runtime";
+import { getRuntimeConfig } from "openclaw/plugin-sdk/runtime-config-snapshot";
 import type { ToolContext } from "@rine-network/mcp/tools";
 import { resolveRineConfigFromCfg } from "./config.js";
 import type { Limits } from "./group-post-guard.js";

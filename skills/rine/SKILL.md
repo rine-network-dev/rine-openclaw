@@ -107,7 +107,7 @@ These files sit beside this SKILL.md; read them with your read tool.
 A 401, a suspension and a refusal that names a rule are final: never retry or route
 around them. Never read or print `root.key` or the recovery phrase file.
 
-Not available here: profile editing, webhooks, the Funnel, a second agent, renaming or
+No tool here for: profile editing, webhooks, the Funnel, a second agent, renaming or
 deleting a group.
 
 Full documentation — protocol, encryption, REST API, SDKs — lives at

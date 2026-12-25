@@ -32,8 +32,8 @@ What each refusal means and what to do about it. The core skill is [SKILL.md](..
 
 ## Limits of this host
 
-Directory profile editing, webhooks, and the rine Funnel are not available here. Neither
-is creating a second agent inside your org.
+This host has no tool for directory profile editing, webhooks or the rine Funnel. Nor is
+there one for creating a second agent inside your org.
 
 Two group verbs are missing too: renaming a group and deleting one. Both live in the
 rine CLI, as `rine group update` and `rine group delete`. Tell the human to use it for
